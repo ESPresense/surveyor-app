@@ -6,7 +6,10 @@ import UIKit
 public final class SurveyorTrackingModule: Module {
   private lazy var trackingDelegate = TrackingDelegate(owner: self)
   private var session: ARSession?
-  private var file: FileHandle?
+  private let starts = StartRequestGate()
+  private lazy var recordings = RecordingStore(directory:
+    FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+      .appendingPathComponent("surveys", isDirectory: true))
   private var sessionId = ""
   private var sequence = 0
   private var lastTimestamp = -Double.infinity
@@ -35,8 +38,20 @@ public final class SurveyorTrackingModule: Module {
         promise.reject("MISSING_BINDING", "A BLE tag and floor are required.")
         return
       }
+      let request: UUID
+      do { request = try self.starts.request() }
+      catch {
+        promise.reject("START_PENDING", error.localizedDescription)
+        return
+      }
       AVCaptureDevice.requestAccess(for: .video) { granted in
         DispatchQueue.main.async {
+          defer { self.starts.complete(request) }
+          do { try self.starts.validate(request) }
+          catch {
+            promise.reject("START_CANCELLED", error.localizedDescription)
+            return
+          }
           guard granted else {
             promise.reject("CAMERA_DENIED", "Allow camera access in Settings to survey.")
             return
@@ -46,7 +61,7 @@ public final class SurveyorTrackingModule: Module {
             return
           }
           do {
-            try self.begin(beaconId: beaconId, floorId: floorId)
+            try self.begin(beaconId: beaconId, floorId: floorId, request: request)
             promise.resolve(nil)
           } catch {
             promise.reject("START_FAILED", error.localizedDescription)
@@ -55,16 +70,13 @@ public final class SurveyorTrackingModule: Module {
       }
     }.runOnQueue(.main)
 
-    AsyncFunction("stop") { self.finish(message: "Survey saved on this device.") }
+    AsyncFunction("stop") { () throws -> Void in
+      if let error = self.finish(message: "Survey saved on this device.") { throw error }
+    }
       .runOnQueue(.main)
 
-    AsyncFunction("latestRecording") { () -> [String: String]? in
-      let directory = try self.recordingsDirectory()
-      let urls = try FileManager.default.contentsOfDirectory(at: directory,
-        includingPropertiesForKeys: nil)
-        .filter { $0.pathExtension == "jsonl" }
-        .sorted { $0.lastPathComponent > $1.lastPathComponent }
-      guard let url = urls.first else { return nil }
+    AsyncFunction("latestRecording") { () throws -> [String: String]? in
+      guard let url = try self.recordings.latest() else { return nil }
       return ["uri": url.absoluteString, "name": url.lastPathComponent]
     }.runOnQueue(.main)
 
@@ -72,14 +84,8 @@ public final class SurveyorTrackingModule: Module {
     OnDestroy { self.finish(message: "Survey stopped.") }
   }
 
-  private func recordingsDirectory() throws -> URL {
-    let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-      .appendingPathComponent("surveys", isDirectory: true)
-    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    return directory
-  }
-
-  private func begin(beaconId: String, floorId: String) throws {
+  private func begin(beaconId: String, floorId: String, request: UUID) throws {
+    try starts.validate(request)
     guard session == nil else { throw SurveyError.alreadyRunning }
     guard ARWorldTrackingConfiguration.isSupported,
           ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh),
@@ -90,22 +96,10 @@ public final class SurveyorTrackingModule: Module {
     sequence = 0
     lastTimestamp = -Double.infinity
     epochOffset = Date().timeIntervalSince1970 - ProcessInfo.processInfo.systemUptime
-    let url = try recordingsDirectory().appendingPathComponent(
-      "\(Int(Date().timeIntervalSince1970 * 1000))-\(sessionId).jsonl")
-    guard FileManager.default.createFile(atPath: url.path, contents: nil) else {
-      throw SurveyError.storage
-    }
-    file = try FileHandle(forWritingTo: url)
-    do {
-      try append(["type": "session", "version": 1, "driver": "phone-arkit",
-        "sessionId": sessionId, "frameId": sessionId, "beaconId": beaconId,
-        "floorId": floorId, "startedAt": Date().timeIntervalSince1970,
-        "units": "meters", "axes": "x-right,y-forward,z-up"])
-    } catch {
-      try? file?.close()
-      file = nil
-      throw error
-    }
+    try recordings.start(header: ["type": "session", "version": 1, "driver": "phone-arkit",
+      "sessionId": sessionId, "frameId": sessionId, "beaconId": beaconId,
+      "floorId": floorId, "startedAt": Date().timeIntervalSince1970,
+      "units": "meters", "axes": "x-right,y-forward,z-up"])
     let configuration = ARWorldTrackingConfiguration()
     configuration.worldAlignment = .gravity
     configuration.sceneReconstruction = .mesh
@@ -137,7 +131,7 @@ public final class SurveyorTrackingModule: Module {
       "heading": atan2(Double(transform.columns.2.z), Double(-transform.columns.2.x)),
       "tracking": tracking, "hasDepth": frame.sceneDepth != nil]
     do {
-      try append(record)
+      try recordings.append(record)
       sequence += 1
       sendEvent("onPose", record)
     } catch {
@@ -153,33 +147,30 @@ public final class SurveyorTrackingModule: Module {
     finish(message: "Tracking stopped: \(error.localizedDescription)")
   }
 
-  private func append(_ record: [String: Any]) throws {
-    guard let file else { throw SurveyError.storage }
-    var data = try JSONSerialization.data(withJSONObject: record, options: [.sortedKeys])
-    data.append(0x0a)
-    try file.write(contentsOf: data)
-    try file.synchronize()
-  }
-
-  private func finish(message: String) {
-    guard session != nil || file != nil else { return }
+  @discardableResult
+  private func finish(message: String) -> Error? {
+    starts.cancel()
+    guard session != nil || recordings.isRecording else { return nil }
     session?.pause()
     session?.delegate = nil
     session = nil
-    try? append(["type": "end", "version": 1, "sessionId": sessionId,
-      "endedAt": Date().timeIntervalSince1970, "reason": message])
-    try? file?.close()
-    file = nil
-    sendEvent("onState", ["active": false, "message": message])
+    do {
+      try recordings.finish(end: ["type": "end", "version": 1, "sessionId": sessionId,
+        "endedAt": Date().timeIntervalSince1970, "reason": message])
+      sendEvent("onState", ["active": false, "message": message])
+      return nil
+    } catch {
+      sendEvent("onState", ["active": false, "message": error.localizedDescription])
+      return error
+    }
   }
 }
 
 private enum SurveyError: LocalizedError {
-  case unsupported, storage, alreadyRunning
+  case unsupported, alreadyRunning
   var errorDescription: String? {
     switch self {
     case .unsupported: return "A LiDAR-equipped iPhone or iPad is required."
-    case .storage: return "Cannot write the survey recording."
     case .alreadyRunning: return "Finish the current survey first."
     }
   }

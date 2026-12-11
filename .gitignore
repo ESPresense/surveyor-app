@@ -47,3 +47,7 @@ yarn-error.*
 /coverage/
 *.jsonl
 .env*
+
+# Swift regression-test output
+.build/
+.swiftpm/

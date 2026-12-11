@@ -67,7 +67,8 @@ The recorder writes and synchronizes each pose at up to 5 Hz before updating the
 UI. Limited tracking and depth availability are recorded explicitly. Leaving the
 foreground or an ARKit interruption ends the session. A new session gets a new
 frame ID and needs its own registration. Camera images and reconstructed meshes
-are neither persisted nor exported in this version; only pose and quality metadata are.
+are neither persisted nor exported in this version. Exports contain pose and
+quality metadata, plus the entered `beaconId` and `floorId` in the session header.
 
 ## Surveyor driver boundary
 
@@ -86,11 +87,13 @@ or assumed here. See [the driver contract](docs/driver-contract.md).
 ## Validation
 
 ```sh
+npm run lint
 npm run typecheck
 npm test
 npm run bundle:ios
 npm run build:web
 npx expo-doctor
+swift test  # Foundation-only recorder tests; requires Swift 5.9 or newer
 ```
 
 `bundle:ios` validates Metro/DOM bundling, not Swift compilation. CI runs the

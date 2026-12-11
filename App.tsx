@@ -21,7 +21,13 @@ export default function App() {
     const state = Tracking.addListener('onState', (event) => {
       setActive(event.active); setMessage(event.message);
     });
-    return () => { poses.remove(); state.remove(); void Tracking?.stop(); };
+    return () => {
+      poses.remove();
+      state.remove();
+      void Tracking?.stop().catch((error: unknown) => {
+        console.warn('Could not finalize survey during cleanup:', error);
+      });
+    };
   }, []);
 
   async function perform(action: () => Promise<void>) {
