@@ -47,9 +47,10 @@ Configure a repository secret named `bws_access_token` in Crow, scoped to
 `pull_request`, `pull_request_edited`, `deployment`, and `manual` events.
 Its Bitwarden project must supply exactly one nonempty value for:
 
-- `GH_TOKEN_TERASTARLABS`: GitHub token with read access to this ESPresense repo
-  and its PRs, plus deployment-write permission. The name follows cash-maniac;
-  if another vault key is used, set `GH_TOKEN_BWS_KEY` in the caller environment.
+- `GH_TOKEN_ESPRESENSE`: GitHub token with read access to this ESPresense repo
+  and its PRs, plus deployment-write permission. Use the ESPresense-owned
+  token so cash-maniac keeps its TerastarLabs credentials. If another vault key
+  is used, set `GH_TOKEN_BWS_KEY` in the caller environment.
 - `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`: credentials
   for the Apple team owning this app and its registered bundle ID.
 

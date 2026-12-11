@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 profile, command, *args = sys.argv[1:]
-github = {"GH_TOKEN": os.environ.get("GH_TOKEN_BWS_KEY", "GH_TOKEN_TERASTARLABS")}
+github = {"GH_TOKEN": os.environ.get("GH_TOKEN_BWS_KEY", "GH_TOKEN_ESPRESENSE")}
 profiles = {
     "github": github,
     "apple-sign": {key: key for key in
