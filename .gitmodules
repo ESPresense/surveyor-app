@@ -1,0 +1,3 @@
+[submodule "vendor/rtabmap"]
+	path = vendor/rtabmap
+	url = https://github.com/introlab/rtabmap.git

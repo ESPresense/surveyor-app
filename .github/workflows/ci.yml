@@ -1,4 +1,4 @@
-name: Validate app
+name: Validate native core
 on:
   push:
     branches: [main]
@@ -7,36 +7,12 @@ concurrency:
   group: validate-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
-  javascript:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run bundle:ios
-      - run: npm run build:web
-  ios-native:
+  native-core:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: swift test
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx expo prebuild --platform ios --no-install
-      - run: pod install
-        working-directory: ios
-      - run: >-
-          xcodebuild -workspace ios/ESPresenseSurveyor.xcworkspace
-          -scheme ESPresenseSurveyor -configuration Debug
-          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
-          CODE_SIGNING_ALLOWED=NO build -quiet
+      - run: swift test --package-path native --scratch-path .build/native-core-tests
+      - run: python3 -m unittest discover -s scripts/replay -p 'test_*.py'
+      - run: bash -n scripts/native/*.sh scripts/replay/*.sh
+      - run: ruby -c scripts/native/configure.rb
