@@ -1,22 +1,44 @@
 {
   "name": "surveyor-app",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo/metro-runtime": "~58.0.19",
+    "@ui-sdk/core": "^0.1.0-beta.25",
+    "@ui-sdk/react": "^0.1.0-beta.25",
     "expo": "~58.1.2",
+    "expo-crypto": "~58.0.9",
+    "expo-dev-client": "~58.0.22",
+    "expo-file-system": "~58.0.17",
+    "expo-sharing": "~58.0.24",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
-    "react-native": "0.88.2"
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "^0.21.4"
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/react": "~19.3.0",
-    "typescript": "~6.0.3"
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
+    "jsdom": "^31.2.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   },
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "start": "expo start --dev-client",
+    "ios": "expo run:ios --device",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "bundle:ios": "expo export --platform ios",
+    "build:web": "expo export --platform web",
+    "lint": "expo lint"
   },
-  "private": true
+  "private": true,
+  "license": "PolyForm-Perimeter-1.0.1"
 }

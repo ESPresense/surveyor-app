@@ -1,0 +1,18 @@
+@import "@ui-sdk/core/layer.css";
+@import "@ui-sdk/core/web.css";
+:root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #172b36; background: #f5f3ed; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 640px; margin: auto; padding: 28px 22px 40px; }
+h1 { font-size: 40px; line-height: 1.08; margin: 12px 0; letter-spacing: -1.5px; }
+p, footer { line-height: 1.6; }
+.eyebrow { color: #285b51; font-weight: 700; font-size: 13px; }
+section { margin: 26px 0; display: grid; gap: 18px; }
+.readout { border: 1px solid #697d7a; border-radius: 18px; padding: 18px; background: #fff; gap: 4px; }
+.readout p { margin: 0; }
+dl { display: grid; gap: 12px; }
+dl div { display: flex; justify-content: space-between; gap: 14px; }
+dd { margin: 0; font-weight: 700; }
+.actions { display: grid; gap: 12px; }
+.actions [data-slot="button"] { min-height: 48px; width: 100%; }
+footer { margin-top: 26px; color: #46555c; font-size: 14px; }

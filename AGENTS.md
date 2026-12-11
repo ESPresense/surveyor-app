@@ -39,3 +39,23 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+# Surveyor app
+
+Expo React Native app with ui-sdk React inside an Expo `use dom` component.
+Native ARKit/LiDAR code lives in `modules/surveyor-tracking/ios/`.
+
+Use npm. Run `npm run typecheck`, `npm test`, `npm run bundle:ios`, and
+`npm run build:web` before opening a PR. An exported JS bundle does not prove
+Swift compilation or hardware behavior; use a physical LiDAR device on macOS.
+
+Before using ui-sdk, follow the ui-sdk skill if installed and read
+`node_modules/@ui-sdk/react/docs/llms.txt`. For a new component, search
+`node_modules/@ui-sdk/react/docs/core.md` by heading and read `rendering.md`.
+Keep DOM packages out of the native tracking module. Never fabricate poses on
+unsupported hardware. Never reuse map registration across session frames.
+
+Recordings include home geometry and tag identifiers: never commit real survey
+data. Do not publish an App Store build, incur build charges, or change store
+pricing without explicit authorization. Repository changes go through a PR;
+use paseo-fresh for each owned PR and check its existing feedback.
