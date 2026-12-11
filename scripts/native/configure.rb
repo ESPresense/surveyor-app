@@ -73,8 +73,8 @@ require 'cfpropertylist'
 info_path = File.join(staging, 'RTABMapApp/Info.plist')
 info = CFPropertyList::List.new(file: info_path)
 values = CFPropertyList.native_types(info.value)
-values['CFBundleDisplayName'] = store.fetch('name')
-values['CFBundleName'] = 'Surveyor'
+values['CFBundleDisplayName'] = ios.fetch('displayName')
+values['CFBundleName'] = store.fetch('name')
 values['ITSAppUsesNonExemptEncryption'] = false
 values['UIRequiredDeviceCapabilities'] = ['arm64', 'arkit', 'opengles-2']
 info.value = CFPropertyList.guess(values)

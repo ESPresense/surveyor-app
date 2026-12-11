@@ -5,7 +5,8 @@ architecture, not a second Fastlane uploader or paid macOS GitHub build.
 
 Canonical app identity is in `app.yaml`:
 
-- App: ESPresense Surveyor
+- App Store / bundle name: ESPresense Surveyor
+- Home-screen display name: Surveyor (`ios.displayName`)
 - Bundle: `com.espresense.surveyor`
 - App Store Connect ID: `6846175486`
 
@@ -112,3 +113,8 @@ deployment was created as part of wiring this pipeline.
 
 The existing dependency-set distribution review noted in `native/README.md`
 still applies; this plumbing does not change third-party license terms.
+
+Build 108 was rejected with ITMS-90129 while its bundle name was the generic
+`Surveyor`. The generator now sets `CFBundleName` to the registered app name
+and `CFBundleDisplayName` to `Surveyor`. Archive validation checks both resolved
+names before upload; Apple must still validate each new binary.

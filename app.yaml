@@ -4,5 +4,6 @@ appStore:
   appId: "6846175486"
 
 ios:
+  displayName: "Surveyor"
   marketingVersion: "1.0"
   deploymentTarget: "17.0"

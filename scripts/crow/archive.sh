@@ -36,4 +36,5 @@ if ! xcodebuild archive "${options[@]}" "CURRENT_PROJECT_VERSION=$build_number" 
     tail -n 100 "$work/archive.log"
     exit 1
 fi
+python3 scripts/release/verify_archive_names.py "$archive"
 "$cli" apple verify --archive "$archive"
