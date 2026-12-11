@@ -101,10 +101,13 @@ crow-cli --disable-update-check lint --strict .crow/
 python3 -m unittest discover -s scripts/release -p 'test_*.py'
 ```
 
-Local validation produced a device archive for `com.espresense.surveyor`, build
-101 / version 1.0.101, with matching symbols. Signing, Apple group access, and
-upload remain unverified until the Crow Bitwarden secret is provisioned. No
-alpha label or deployment was created as part of wiring this pipeline.
+Local validation produced device archives for `com.espresense.surveyor`, including
+build 102 / version 1.0.102, with matching symbols and the privacy manifest.
+Crow read-only inspection verified the Apple app ID/bundle and GitHub repository
+access using the provisioned credential. At inspection time the app had no
+TestFlight groups; create the internal `Alpha` group before the first release.
+Signing and upload remain unverified. No alpha label was applied and no
+deployment was created as part of wiring this pipeline.
 
 The existing dependency-set distribution review noted in `native/README.md`
 still applies; this plumbing does not change third-party license terms.
