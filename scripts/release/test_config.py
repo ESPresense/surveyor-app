@@ -22,6 +22,8 @@ class ReleaseConfigurationTests(unittest.TestCase):
         self.assertEqual(config['appStore'], {
             'name': 'ESPresense Surveyor', 'bundle': 'com.espresense.surveyor', 'appId': '6846175486'})
         self.assertEqual(config['ios']['deploymentTarget'], '17.0')
+        self.assertEqual(config['ios']['bundleName'], 'ESP Surveyor')
+        self.assertEqual(config['ios']['displayName'], 'ESPresense Surveyor')
         package = json.loads((ROOT / 'tools/release/package.json').read_text())
         lock = json.loads((ROOT / 'tools/release/package-lock.json').read_text())
         tool = lock['packages']['node_modules/@terastarlabs/release-tools']

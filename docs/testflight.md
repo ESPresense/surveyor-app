@@ -7,7 +7,7 @@ Canonical app identity is in `app.yaml`:
 
 - App Store name: ESPresense Surveyor
 - Bundle short name: ESP Surveyor (`ios.bundleName`, at most 15 characters)
-- Home-screen display name: Surveyor (`ios.displayName`)
+- Home-screen display name: ESPresense Surveyor (`ios.displayName`)
 - Bundle: `com.espresense.surveyor`
 - App Store Connect ID: `6846175486`
 
@@ -104,23 +104,29 @@ crow-cli --disable-update-check lint --strict .crow/
 python3 -m unittest discover -s scripts/release -p 'test_*.py'
 ```
 
-Local validation produced device archives for `com.espresense.surveyor`, including
-build 102 / version 1.0.102, with matching symbols and the privacy manifest.
-Crow read-only inspection verified the Apple app ID/bundle and GitHub repository
-access using the provisioned credential. At inspection time the app had no
-TestFlight groups; create the internal `Alpha` group before the first release.
-Signing and upload remain unverified. No alpha label was applied and no
-deployment was created as part of wiring this pipeline.
+Native device archives passed unsigned and signed validation: app identity,
+source SHA, UUID-matched symbols, privacy manifest, and final packaged names.
+Crow inspection and the App Store Connect UI confirmed the correct app record,
+bundle ID, and Apple ID, and internal Alpha/Beta groups with automatic
+build distribution disabled. Alpha currently has no testers.
+
+Apple accepted transport of builds 108, 114, and 117 but subsequently rejected
+all three with ITMS-90129. Rejected deliveries did not appear in the builds API,
+so the uploader reported a processing timeout; Apple's email supplied the actual
+validation error. A successful upload alone must not be reported as a testable
+TestFlight build.
+
+Build 108 used short bundle name `Surveyor`; build 114 used the registered
+19-character name, which exceeds Apple's documented 15-character short-name
+limit. Build 117 corrected the short name to `ESP Surveyor`, but still failed
+with display name `Surveyor`. The length correction was therefore not sufficient
+to resolve ITMS-90129.
+
+The next controlled delivery retains short name `ESP Surveyor` and bundle ID
+`com.espresense.surveyor`, and changes only the display name to the registered
+`ESPresense Surveyor` name, as approved by the user. The generic name `Surveyor`
+is a suspect, not a confirmed cause; final acceptance still needs verification.
+Archive validation enforces both configured names and the short-name limit.
 
 The existing dependency-set distribution review noted in `native/README.md`
 still applies; this plumbing does not change third-party license terms.
-
-Build 108 was rejected with ITMS-90129 while its bundle name was the generic
-`Surveyor`. Build 114 swapped the names and was also rejected. The App Store record
-was verified in the UI with the correct name, bundle ID, and Apple ID.
-The subsequent audit found `ESPresense Surveyor` exceeds Apple's documented
-15-character `CFBundleName` limit. The generator now uses `ESP Surveyor`
-for that short name and retains `Surveyor` as `CFBundleDisplayName`.
-Archive validation enforces both configured names and the short-name limit.
-Apple's generic error does not identify the conflicting field; uniqueness
-validation still needs a successful new delivery.
