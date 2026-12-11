@@ -1,0 +1,8 @@
+appStore:
+  name: "ESPresense Surveyor"
+  bundle: "com.espresense.surveyor"
+  appId: "6846175486"
+
+ios:
+  marketingVersion: "1.0"
+  deploymentTarget: "17.0"

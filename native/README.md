@@ -36,6 +36,12 @@ host/simulator backend; it does not emulate Apple's ARKit visual-inertial
 tracking. Keep reference/ground-truth poses out of the estimator's input when
 benchmarking estimated localization or speed.
 
+## TestFlight
+
+The archive/upload pipeline is adapted from cash-maniac. The registered bundle
+ID is `com.espresense.surveyor`; all generated target configurations read
+`app.yaml`. See [deployment setup](../docs/testflight.md).
+
 ## House alignment
 
 When entering saved-map localization, the HUD hashes the saved database and

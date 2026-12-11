@@ -14,8 +14,10 @@ mkdir -p "$staging" "$cache"
 # Never patch or build inside the pinned upstream checkout.
 rsync -a --exclude=.git --exclude=Libraries "$source_root/" "$staging/"
 if [ ! -f "$archive" ]; then
-  gh release download 0.23.1 --repo introlab/rtabmap \
-    --pattern libraries-ios-xcode26.5.zip --dir "$cache"
+  curl --fail --location --retry 3 \
+    https://github.com/introlab/rtabmap/releases/download/0.23.1/libraries-ios-xcode26.5.zip \
+    -o "$archive.part"
+  mv "$archive.part" "$archive"
 fi
 printf '%s  %s\n' "$expected" "$archive" | shasum -a 256 -c -
 libraries="$staging/app/ios/RTABMapApp/Libraries"

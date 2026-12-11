@@ -1,0 +1,32 @@
+# Credential-free native verification; release consumes the same prepared source.
+when:
+  - event: pull_request
+  - event: push
+    branch: main
+labels:
+  platform: darwin/arm64
+  xcode: "true"
+steps:
+  - name: tests
+    image: bash
+    commands:
+      - export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+      - swift test --package-path native --scratch-path .build/native-core-tests
+      - python3 -m unittest discover -s scripts/replay -p 'test_*.py'
+      - python3 -m unittest discover -s scripts/release -p 'test_*.py'
+      - for script in scripts/native/*.sh scripts/crow/*.sh scripts/replay/*.sh; do bash -n "$script" || exit; done
+      - ruby -c scripts/native/configure.rb
+  - name: prepare-native
+    image: bash
+    commands:
+      - export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+      - test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
+      - git submodule update --init vendor/rtabmap
+      - npm ci --prefix tools/release --no-audit --no-fund
+      - bash scripts/native/install_tools.sh
+      - bash scripts/native/dependencies.sh
+  - name: validate-archive
+    image: bash
+    commands:
+      - export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+      - bash scripts/crow/archive.sh validate

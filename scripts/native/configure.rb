@@ -1,10 +1,22 @@
 # Run only against the staged upstream project, never the pinned submodule.
+gem 'xcodeproj', '1.19.0'
 require 'xcodeproj'
 require 'fileutils'
+require 'yaml'
 root = File.expand_path('../..', __dir__)
 staging = File.join(root, '.build/native/rtabmap/app/ios')
 project = Xcodeproj::Project.open(File.join(staging, 'RTABMapApp.xcodeproj'))
+identity = YAML.safe_load(File.read(File.join(root, 'app.yaml')))
+store = identity.fetch('appStore')
+ios = identity.fetch('ios')
 target = project.targets.find { |t| t.name == 'RTABMapApp' }
+target.build_configurations.each do |config|
+  config.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = store.fetch('bundle')
+  config.build_settings['DEVELOPMENT_TEAM'] = ''
+  config.build_settings['CODE_SIGN_STYLE'] = 'Automatic'
+  config.build_settings['MARKETING_VERSION'] = ios.fetch('marketingVersion')
+  config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = ios.fetch('deploymentTarget')
+end
 group = project.main_group.find_subpath('Surveyor', true)
 group.path = 'Surveyor'
 FileUtils.mkdir_p(File.join(staging, 'Surveyor'))
@@ -15,6 +27,7 @@ Dir[File.join(root, 'native/Sources/SurveyorCore/*.swift'), File.join(root, 'nat
   target.source_build_phase.add_file_reference(reference, true)
 end
 {
+  'PrivacyInfo.xcprivacy' => File.join(root, 'native/Resources/PrivacyInfo.xcprivacy'),
   'APPLICATION-LICENSE.txt' => File.join(root, 'LICENSE'),
   'THIRD-PARTY-NOTICES.txt' => File.join(root, 'THIRD_PARTY_NOTICES.md'),
   'RTAB-MAP-LICENSE.txt' => File.join(root, 'vendor/rtabmap/LICENSE')
@@ -60,6 +73,9 @@ require 'cfpropertylist'
 info_path = File.join(staging, 'RTABMapApp/Info.plist')
 info = CFPropertyList::List.new(file: info_path)
 values = CFPropertyList.native_types(info.value)
-values['CFBundleDisplayName'] = 'Surveyor'
+values['CFBundleDisplayName'] = store.fetch('name')
+values['CFBundleName'] = 'Surveyor'
+values['ITSAppUsesNonExemptEncryption'] = false
+values['UIRequiredDeviceCapabilities'] = ['arm64', 'arkit', 'opengles-2']
 info.value = CFPropertyList.guess(values)
 info.save(info_path, CFPropertyList::List::FORMAT_XML)

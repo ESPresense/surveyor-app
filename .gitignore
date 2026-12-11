@@ -28,3 +28,6 @@ xcuserdata/
 .DS_Store
 __pycache__/
 *.pyc
+
+# Pinned deployment CLI installation
+node_modules/

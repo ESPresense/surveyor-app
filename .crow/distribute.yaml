@@ -1,0 +1,18 @@
+variables:
+  DISTRIBUTE_BUILD: ""
+when:
+  - event: manual
+    evaluate: '(DISTRIBUTE_BUILD ?? "") != "" && (CI_COMMIT_BRANCH ?? "") != "main"'
+labels:
+  platform: darwin/arm64
+  xcode: "true"
+steps:
+  - name: distribute-existing-build
+    image: bash
+    environment:
+      BWS_ACCESS_TOKEN: { from_secret: bws_access_token }
+      DISTRIBUTE_BUILD: ${DISTRIBUTE_BUILD}
+    commands:
+      - export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+      - env -u BWS_ACCESS_TOKEN npm ci --prefix tools/release --no-audit --no-fund
+      - python3 scripts/crow/with-secrets.py apple tools/release/node_modules/.bin/release-tools apple recover

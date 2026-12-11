@@ -52,12 +52,19 @@ xcrun simctl install <UDID> .build/simulator-derived/Build/Products/Debug-iphone
 xcrun simctl launch <UDID> io.espresense.surveyor.replay
 ```
 
+## TestFlight
+
+Apply the `alpha` PR label to create an immutable-SHA deployment; Crow then signs
+and uploads it to internal TestFlight Alpha. Apple identity is canonical in
+`app.yaml`. See [setup, credentials, and recovery](docs/testflight.md).
+
 ## Checks
 
 ```sh
 swift test --package-path native --scratch-path .build/native-core-tests
 python3 -m unittest discover -s scripts/replay -p 'test_*.py'
-bash -n scripts/native/*.sh scripts/replay/*.sh
+python3 -m unittest discover -s scripts/release -p 'test_*.py'
+bash -n scripts/native/*.sh scripts/crow/*.sh scripts/replay/*.sh
 ruby -c scripts/native/configure.rb
 ```
 

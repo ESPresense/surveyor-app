@@ -1,0 +1,7 @@
+{
+  "name": "release-tools-ci",
+  "private": true,
+  "dependencies": {
+    "@terastarlabs/release-tools": "https://github.com/TerastarLabs/release-tools-cli/releases/download/v0.5.7/release-tools-0.5.7.tgz"
+  }
+}
