@@ -16,7 +16,7 @@ a physical LiDAR device before distribution.
   with its DOM WebView, while camera tracking and file recording remain native.
 - Local Swift Expo module using ARKit world tracking with scene depth and mesh
   reconstruction enabled. This uses Apple's tracking, not a new LiDAR-only SLAM algorithm.
-- PolyForm Shield 1.0.0: self-builds remain available alongside a planned paid App Store app.
+- PolyForm Perimeter 1.0.1: self-builds remain available alongside a planned paid App Store app.
 
 ## Run and self-build
 
@@ -101,10 +101,12 @@ failure, export after restart, accessibility, and measured trajectory accuracy.
 ## Distribution
 
 The planned App Store version is a one-time paid download. The source is available
-under [PolyForm Shield 1.0.0](LICENSE), and you can inspect, build, and modify it
+under [PolyForm Perimeter 1.0.1](LICENSE), and you can inspect, build, and modify it
 for your own use without a purchase. The license prohibits using this code to
 provide a competing product, including a free or paid App Store clone. This is
 source-available software; it is not licensed under an OSI open-source license.
+This app license applies only to this repository. The separate Surveyor service
+and the rest of the ESPresense project remain MIT licensed.
 Third-party components retain their own licenses; see
 [third-party notices](THIRD_PARTY_NOTICES.md). Pricing is configured in App Store
 Connect, not in app code. No subscription, paywall, analytics, or cloud upload is

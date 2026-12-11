@@ -1,7 +1,7 @@
 # App Store release preparation
 
-Distribution goal: one-time paid download, with source available under PolyForm Shield
-1.0.0 for self-builds. A launch price of a few dollars is a product decision;
+Distribution goal: one-time paid download, with source available under PolyForm Perimeter
+1.0.1 for self-builds. A launch price of a few dollars is a product decision;
 no price or store listing has been set. No in-app purchase SDK is needed for this
 paid-download model. The source-available license permits personal self-builds
 and modifications, but prohibits providing competing products, whether free or

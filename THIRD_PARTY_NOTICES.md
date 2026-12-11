@@ -1,6 +1,6 @@
 # Third-party notices
 
-The Surveyor application code is licensed under PolyForm Shield 1.0.0.
+The Surveyor application code is licensed under PolyForm Perimeter 1.0.1.
 Third-party software and template material retain their respective licenses.
 Dependency license metadata is recorded in package-lock.json; complete notices
 ship with the installed packages.
