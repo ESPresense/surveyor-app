@@ -14,9 +14,11 @@ def verify_names(archive, config):
         info = plistlib.load(file)
     expected = {
         'CFBundleIdentifier': config['appStore']['bundle'],
-        'CFBundleName': config['appStore']['name'],
+        'CFBundleName': config['ios']['bundleName'],
         'CFBundleDisplayName': config['ios']['displayName'],
     }
+    if not 1 <= len(expected['CFBundleName']) <= 15:
+        raise ValueError('CFBundleName must contain 1 to 15 characters')
     for key, value in expected.items():
         if info.get(key) != value:
             raise ValueError(f'{key}: expected {value!r}, got {info.get(key)!r}')

@@ -4,6 +4,7 @@ appStore:
   appId: "6846175486"
 
 ios:
+  bundleName: "ESP Surveyor"
   displayName: "Surveyor"
   marketingVersion: "1.0"
   deploymentTarget: "17.0"

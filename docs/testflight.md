@@ -5,7 +5,8 @@ architecture, not a second Fastlane uploader or paid macOS GitHub build.
 
 Canonical app identity is in `app.yaml`:
 
-- App Store / bundle name: ESPresense Surveyor
+- App Store name: ESPresense Surveyor
+- Bundle short name: ESP Surveyor (`ios.bundleName`, at most 15 characters)
 - Home-screen display name: Surveyor (`ios.displayName`)
 - Bundle: `com.espresense.surveyor`
 - App Store Connect ID: `6846175486`
@@ -115,6 +116,11 @@ The existing dependency-set distribution review noted in `native/README.md`
 still applies; this plumbing does not change third-party license terms.
 
 Build 108 was rejected with ITMS-90129 while its bundle name was the generic
-`Surveyor`. The generator now sets `CFBundleName` to the registered app name
-and `CFBundleDisplayName` to `Surveyor`. Archive validation checks both resolved
-names before upload; Apple must still validate each new binary.
+`Surveyor`. Build 114 swapped the names and was also rejected. The App Store record
+was verified in the UI with the correct name, bundle ID, and Apple ID.
+The subsequent audit found `ESPresense Surveyor` exceeds Apple's documented
+15-character `CFBundleName` limit. The generator now uses `ESP Surveyor`
+for that short name and retains `Surveyor` as `CFBundleDisplayName`.
+Archive validation enforces both configured names and the short-name limit.
+Apple's generic error does not identify the conflicting field; uniqueness
+validation still needs a successful new delivery.
