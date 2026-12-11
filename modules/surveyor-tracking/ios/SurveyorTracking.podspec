@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.description = s.summary
   s.author = 'ESPresense contributors'
   s.homepage = 'https://github.com/ESPresense/surveyor-app'
-  s.license = { :type => 'MIT' }
+  s.license = { :type => 'PolyForm-Shield-1.0.0', :file => '../../../LICENSE' }
   s.platforms = { :ios => '16.0' }
   s.source = { :git => 'https://github.com/ESPresense/surveyor-app.git' }
   s.static_framework = true

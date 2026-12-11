@@ -1,10 +1,12 @@
 # App Store release preparation
 
-Distribution goal: one-time paid download, with the same MIT-licensed source
-available for self-builds. A launch price of a few dollars is a product decision;
+Distribution goal: one-time paid download, with source available under PolyForm Shield
+1.0.0 for self-builds. A launch price of a few dollars is a product decision;
 no price or store listing has been set. No in-app purchase SDK is needed for this
-paid-download model. Open source permits independent builds and redistribution;
-the purchase offers a conveniently signed, reviewed installation and updates.
+paid-download model. The source-available license permits personal self-builds
+and modifications, but prohibits providing competing products, whether free or
+paid. The official purchase offers a conveniently signed, reviewed installation
+and updates. Third-party dependencies retain their own licenses.
 
 ## Owner setup
 

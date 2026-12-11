@@ -36,5 +36,6 @@
     "bundle:ios": "expo export --platform ios",
     "build:web": "expo export --platform web"
   },
-  "private": true
+  "private": true,
+  "license": "PolyForm-Shield-1.0.0"
 }

@@ -1,6 +1,6 @@
 # ESPresense Surveyor app
 
-An open-source walking survey driver for ESPresense. Carry a BLE tag close to a
+A source-available walking survey driver for ESPresense. Carry a BLE tag close to a
 LiDAR-equipped iPhone or iPad and record an ARKit world-tracking trajectory for
 calibration. This repository is separate from the [Surveyor service](https://github.com/ESPresense/surveyor).
 
@@ -16,7 +16,7 @@ a physical LiDAR device before distribution.
   with its DOM WebView, while camera tracking and file recording remain native.
 - Local Swift Expo module using ARKit world tracking with scene depth and mesh
   reconstruction enabled. This uses Apple's tracking, not a new LiDAR-only SLAM algorithm.
-- MIT license: self-builds remain available alongside a planned paid App Store app.
+- PolyForm Shield 1.0.0: self-builds remain available alongside a planned paid App Store app.
 
 ## Run and self-build
 
@@ -100,8 +100,13 @@ failure, export after restart, accessibility, and measured trajectory accuracy.
 
 ## Distribution
 
-The planned App Store version is a one-time paid download; the source remains MIT
-licensed and buildable without a purchase. Pricing is configured in App Store
+The planned App Store version is a one-time paid download. The source is available
+under [PolyForm Shield 1.0.0](LICENSE), and you can inspect, build, and modify it
+for your own use without a purchase. The license prohibits using this code to
+provide a competing product, including a free or paid App Store clone. This is
+source-available software; it is not licensed under an OSI open-source license.
+Third-party components retain their own licenses; see
+[third-party notices](THIRD_PARTY_NOTICES.md). Pricing is configured in App Store
 Connect, not in app code. No subscription, paywall, analytics, or cloud upload is
 implemented. The store icon and other generated artwork are placeholders pending
 release design. See [privacy](docs/privacy.md) and [release preparation](docs/app-store.md).
