@@ -25,10 +25,11 @@ approved commercial distribution configuration**. The archive includes optional
 nonfree/mixed-license components. Select/rebuild the dependency subset and
 complete its notice review before distributing the product.
 
-The upstream app provides map recording, saved database loading, localization
-mode, loop closure, and map export. Surveyor-specific live telemetry, house
-alignment import, and replay controls will be layered on this base. Device
-build success does not establish localization accuracy.
+The staged app replaces the upstream mesh UI with Surveyor’s SwiftUI workflow.
+It uses a single ARSession and upstream's RTABMap.postOdometryEvent capture path.
+The bridge reads the physical device pose at the frame timestamp and applies
+the latest SLAM correction in the native Z-up basis. No second basis conversion
+or orbit camera is involved. Camera speed uses only local ARKit samples.
 
 The archive contains iPhoneOS libraries. Do not link them into an iOS Simulator
 binary. Recorded-dataset replay can test the SLAM backend with a separately built
@@ -42,9 +43,52 @@ The archive/upload pipeline is adapted from cash-maniac. The registered bundle
 ID is `com.espresense.surveyor`; all generated target configurations read
 `app.yaml`. See [deployment setup](../docs/testflight.md).
 
+## Floor plan and walk output
+
+- Quick Map runs graph SLAM on disk, without creating a mesh or retaining a
+  rendered point cloud. RTAB-Map selects at most two keyframes per second.
+  It keeps the descriptors and RGB-D data used for recognition, downsampling
+  stored color after feature detection and saving depth in 16-bit format.
+  The plan is rebuilt from corrected keyframes at save. Old scans with
+  calibrated depth and optimized poses can be projected one node at a time.
+- Live Walk starts with no assumed location and opens the database read-only.
+  A geometrically accepted loop or proximity match enables map XYZ. For two
+  seconds, depth observations may add new cells. After that the orange marker
+  indicates odometry only. After ten seconds the marker and XYZ disappear.
+  A tracking failure clears the fix immediately. A new match is required.
+  Filling a wall does not train new visual landmarks or move the map origin.
+- Floor-plan generation takes a ±65 cm band around the camera and looks for
+  at least 35 cm of vertical support within a narrow range and bearing.
+  It traces observed space up to those surfaces and requires repeated hits.
+  Tall furniture, glass, reflections and missing depth can mislead this
+  approximation. Use one map per level; Z is relative to the mapping origin.
+- The app stops and attempts to save on backgrounding, interruptions, low
+  memory or low storage. A new scan never intentionally overwrites another
+  named database. The floor grid is limited to 250,000 cells; the walk retains
+  up to 32,000 sampled positions. The database itself grows during Quick Map.
+
+Share **`<name>.db.floorplan.json`** from the toolbar, or use Files/Finder.
+Keep **`<name>.db`** for relocalization. The plan is versioned and contains:
+
+| Field | Meaning |
+| --- | --- |
+| `version` | 1 |
+| `databaseSHA256` | Lowercase SHA-256 of the exact saved database |
+| `inputFrame` | `rtabmap_z_up_meters`; X/Y floor, Z up |
+| `cellSizeMeters` | 0.08; grid resolution, not an accuracy claim |
+| `walls`, `observed` | Unordered arrays of integer [i,j] cells, occupied and seen clear respectively. Missing cells are unknown. Cell centers in meters: [(i+0.5)×0.08, (j+0.5)×0.08]. |
+| `mapPath` | Corrected Quick Map keyframe path, as an array of segments of [x,y,z] meter samples |
+| `lastWalk` | Latest completed localized walk in the same format. Don't connect different segments. |
+
+The path is spatially sampled, not a timed velocity signal. The live view
+gets pose, tracking quality, speed and optional house position together through
+`SurveyCapture.onSnapshot`. A walk with no confirmed positions leaves the
+previously saved walk intact. Saving another walk replaces just the last route
+and merges the additional observed cells.
+
 ## House alignment
 
-When entering saved-map localization, the HUD hashes the saved database and
+When saving or opening a map, Surveyor hashes the saved database and
 writes `<name>.db.identity.json` next to it. The external map matcher should
 return `<name>.db.alignment.json` into the same app Documents directory (via
 Files/Finder file sharing). Stop/restart localization to load a new alignment.
@@ -70,7 +114,7 @@ and mismatched maps are rejected. Output coordinates use `outputUnits`; physical
 camera speed remains m/s even if the drawing uses pixels. A 2D drawing alone
 cannot establish an absolute building-wide vertical datum.
 
-The HUD distinguishes mapping, seeking a saved-map match, recent localization,
+The display distinguishes mapping, seeking a saved-map match, recent localization,
 aging odometry-only localization, and unavailable tracking. These are operational
 states, not calibrated accuracy bounds. At 10 seconds without an accepted map
 match it suppresses the map/house coordinates. Those initial timing thresholds
@@ -90,17 +134,15 @@ RGB-D odometry, and saves a SLAM database/trajectory. It uses GFTT/ORB features;
 reference poses are used only for scoring. Each rerun replaces these derived
 `.build/replay-results/tum_xyz*` results, never real app recordings.
 
-The second command bundles the resulting estimated keyframe trajectory and
-paired recorded color images into a simulator playback app. It does not run
-ARKit or SLAM inside the simulator. It can validate replay UI/playback separately
-from physical-phone tracking. See `docs/camera-replay-datasets.md` for additional
-loop-closure and relocalization datasets.
+The second command bundles estimated keyframes, color and paired 16-bit
+depth images. The viewer converts RTAB-Map's format-1 trajectory back to
+the map basis, applies Freiburg 1 calibration, and runs the same wall detector,
+grid and floor-plan drawing code. The desktop sequence has no ARKit speed
+samples. The separate `--two-rooms` test uses generated depth rays and known
+poses to check geometry only. Neither mode tests iPhone tracking.
 
-For alignment, finish any graph optimization, save the map, and reopen that
-saved database before exporting geometry and aligning it. The fingerprint binds
-to saved database bytes; it cannot identify unsaved graph edits in upstream's
-in-memory map. Do not optimize/resume mapping and reuse an old alignment without
-saving/re-exporting/revalidating the map.
+Export after Quick Map finishes. If an external tool optimizes or edits the
+database, reopen it, export again and compute a fresh alignment.
 
 To exercise saved-map localization on a second traversal:
 

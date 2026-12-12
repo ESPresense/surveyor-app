@@ -19,6 +19,7 @@ xcuserdata/
 *.db
 *.db-shm
 *.db-wal
+*.db.*.json
 *.jsonl
 *.g2o
 *.pcd
