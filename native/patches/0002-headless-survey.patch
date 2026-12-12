@@ -1,0 +1,20 @@
+--- a/app/android/jni/RTABMapApp.h
++++ b/app/android/jni/RTABMapApp.h
+@@ -54,2 +54,4 @@
+ class RTABMapApp : public UEventsHandler {
++  friend struct SurveyorBridge;
++  double surveyStartEpoch_ = 0;
+  public:
+--- a/app/android/jni/CameraMobile.cpp
++++ b/app/android/jni/CameraMobile.cpp
+@@ -316,3 +316,3 @@
+-    if(textureId_ == 0)
++    if(texCoord && textureId_ == 0)
+     {
+     	glGenTextures(1, &textureId_);
+--- a/app/ios/RTABMapApp/RTABMapApp-Bridging-Header.h
++++ b/app/ios/RTABMapApp/RTABMapApp-Bridging-Header.h
+@@ -5,2 +5,3 @@
+ #include "NativeWrapper.hpp"
++#include "../Surveyor/SurveyorBridge.h"
+ #import <sqlite3.h>

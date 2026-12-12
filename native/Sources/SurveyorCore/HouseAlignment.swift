@@ -2,7 +2,7 @@ import Foundation
 
 /// External matcher output. The input frame is the corrected SLAM camera frame
 /// converted from OpenGL Y-up to (-z, -x, y), in meters. Matrix is column-major.
-public struct HouseAlignment: Codable {
+public struct HouseAlignment: Codable, Sendable {
     public let databaseSHA256: String
     public let inputFrame: String
     public let outputUnits: String

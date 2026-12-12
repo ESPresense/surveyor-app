@@ -67,11 +67,12 @@ shared uploader rejects missing/mismatched groups and wrong app IDs.
 
 ## Privacy manifest
 
-The app bundles `native/Resources/PrivacyInfo.xcprivacy`: app-only preferences
-(CA92.1), elapsed-time tracking (35F9.1), and app-container file metadata
-(C617.1). These correspond to the current settings, tracking HUD, and database
-browser, using [Apple's approved reasons](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons).
-Mapping data stays on-device unless the user exports it; the manifest declares
+The app bundles `native/Resources/PrivacyInfo.xcprivacy` and declares app-only
+preferences (CA92.1), elapsed-time tracking (35F9.1), app-container file
+metadata (C617.1), and available disk space (E174.1). Surveyor checks space
+on the device so it can stop and attempt to save the survey before storage
+runs out. See [Apple's approved reasons](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons).
+Mapping data stays on-device unless the user exports it. The manifest declares
 no tracking or developer data collection. Revisit it if remote telemetry or
 additional SDKs are introduced.
 
@@ -108,7 +109,7 @@ Native device archives passed unsigned and signed validation: app identity,
 source SHA, UUID-matched symbols, privacy manifest, and final packaged names.
 Crow inspection and the App Store Connect UI confirmed the correct app record,
 bundle ID, and Apple ID, and internal Alpha/Beta groups with automatic
-build distribution disabled. Alpha currently has no testers.
+build distribution disabled.
 
 Apple accepted transport of builds 108, 114, and 117 but subsequently rejected
 all three with ITMS-90129. Rejected deliveries did not appear in the builds API,
@@ -122,10 +123,9 @@ limit. Build 117 corrected the short name to `ESP Surveyor`, but still failed
 with display name `Surveyor`. The length correction was therefore not sufficient
 to resolve ITMS-90129.
 
-The next controlled delivery retains short name `ESP Surveyor` and bundle ID
-`com.espresense.surveyor`, and changes only the display name to the registered
-`ESPresense Surveyor` name, as approved by the user. The generic name `Surveyor`
-is a suspect, not a confirmed cause; final acceptance still needs verification.
+Build 120 retained short name `ESP Surveyor` and bundle ID
+`com.espresense.surveyor`, and changed the display name to `ESPresense Surveyor`.
+Apple finished processing it and [Crow assigned it to Alpha](https://crow.z13.org/repos/26/pipeline/20).
 Archive validation enforces both configured names and the short-name limit.
 
 The existing dependency-set distribution review noted in `native/README.md`
