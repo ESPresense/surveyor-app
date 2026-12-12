@@ -1,0 +1,11 @@
+--- a/corelib/src/rtflann/algorithms/kdtree_index.h
++++ b/corelib/src/rtflann/algorithms/kdtree_index.h
+@@ -504,7 +504,7 @@
+ 			float radius,
+ 			const SearchParams& params) const
+ 	{
+-		assert(queries.cols == veclen);
++		assert(queries.cols == veclen_);
+ 		int count = 0;
+ 		size_t num_neighbors = std::min(indices.cols, dists.cols);
+ 		int max_neighbors = params.max_neighbors;

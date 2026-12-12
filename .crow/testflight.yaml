@@ -1,0 +1,37 @@
+# Only immutable-SHA Alpha deployments upload; PR/push validation is unsigned.
+when:
+  - event: deployment
+    environment: alpha
+labels:
+  platform: darwin/arm64
+  xcode: "true"
+steps:
+  - name: prepare-native
+    image: bash
+    commands:
+      - export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+      - test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
+      - git submodule update --init vendor/rtabmap
+      - npm ci --prefix tools/release --no-audit --no-fund
+      - swift test --package-path native --scratch-path .build/native-core-tests
+      - python3 -m unittest discover -s scripts/release -p 'test_*.py'
+      - bash scripts/native/install_tools.sh
+      - bash scripts/native/dependencies.sh
+  - name: release-archive
+    image: bash
+    environment:
+      BWS_ACCESS_TOKEN: { from_secret: bws_access_token }
+    commands:
+      - export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+      - python3 scripts/crow/with-secrets.py apple-sign bash scripts/crow/archive.sh release
+  - name: upload
+    image: bash
+    environment:
+      BWS_ACCESS_TOKEN: { from_secret: bws_access_token }
+    commands:
+      - export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+      - |
+        set -eu
+        work=".build/crow/$CI_PIPELINE_NUMBER"
+        export MARKETING_VERSION="$(jq -er .marketingVersion "$work/version.json")"
+        python3 scripts/crow/with-secrets.py apple tools/release/node_modules/.bin/release-tools apple upload --archive "$work/App.xcarchive"
